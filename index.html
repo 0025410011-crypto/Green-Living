@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Living - Luyện Phát Âm Tiếng Anh</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .app-container {
+            background-color: #ffffff;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 24px;
+            box-shadow: 0 10px 20px rgba(46, 125, 50, 0.15);
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #388e3c;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #66bb6a;
+            margin-bottom: 25px;
+        }
+
+        .flashcard {
+            background-color: #f1f8e9;
+            border: 2px dashed #81c784;
+            border-radius: 16px;
+            padding: 30px 20px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .english-word {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1b5e20;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .vietnamese-meaning {
+            font-size: 16px;
+            color: #558b2f;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-listen {
+            background-color: #4fc3f7;
+            color: white;
+            box-shadow: 0 4px 0 #0288d1;
+        }
+
+        .btn-record {
+            background-color: #ff8a65;
+            color: white;
+            box-shadow: 0 4px 0 #e64a19;
+        }
+
+        .btn-next {
+            background-color: #81c784;
+            color: white;
+            box-shadow: 0 4px 0 #388e3c;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .feedback-box {
+            min-height: 50px;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            display: none;
+        }
+
+        .success {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .try-again {
+            background-color: #ffccbc;
+            color: #d84315;
+            display: block;
+        }
+        
+        .recording-status {
+            color: #ff5722;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>Green Living 🌱</h1>
+        <div class="subtitle">Cùng học từ vựng bảo vệ môi trường!</div>
+
+        <div class="flashcard" id="flashcard">
+            <div class="english-word" id="enWord">Loading...</div>
+            <div class="vietnamese-meaning" id="viMeaning">Đang tải...</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-listen" onclick="listenWord()">🔊 Nghe</button>
+            <button class="btn-record" onclick="startRecording()">🎤 Đọc</button>
+        </div>
+        <div class="recording-status" id="recordingStatus">🔴 Đang nghe...</div>
+
+        <button class="btn-next" onclick="nextWord()">⏭️ Từ tiếp theo</button>
+
+        <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+
+    <script>
+        // Danh sách từ vựng bạn cung cấp
+        const vocabList = [
+            { en: "Green Week campaign", vi: "Chiến dịch Tuần lễ Xanh" },
+            { en: "Green lifestyle", vi: "Lối sống xanh" },
+            { en: "Carbon footprint", vi: "Lượng khí thải carbon / Dấu chân carbon" },
+            { en: "Sort your rubbish", vi: "Phân loại rác" },
+            { en: "Organic waste", vi: "Rác thải hữu cơ" },
+            { en: "Recyclables", vi: "Đồ có thể tái chế" },
+            { en: "Single-use plastics", vi: "Nhựa dùng một lần" },
+            { en: "Environmental impact", vi: "Tác động môi trường" },
+            { en: "Landfill", vi: "Bãi rác / Bãi chôn lấp rác" },
+            { en: "Conserve natural resources", vi: "Bảo tồn tài nguyên thiên nhiên" },
+            { en: "Sustainable", vi: "Bền vững" },
+            { en: "Eco-friendly", vi: "Thân thiện với môi trường" },
+            { en: "Organic", vi: "Hữu cơ" },
+            { en: "Compost", vi: "Phân bón hữu cơ, ủ phân" },
+            { en: "Fertilizer", vi: "Phân bón" },
+            { en: "Recycling", vi: "Tái chế" },
+            { en: "Appliances", vi: "Thiết bị, đồ dùng" },
+            { en: "Greenhouse gas emissions", vi: "Khí thải nhà kính" },
+            { en: "Ecosystem", vi: "Hệ sinh thái" },
+            { en: "Energy conservation", vi: "Bảo tồn năng lượng" }
+        ];
+
+        let currentIndex = 0;
+
+        // Elements
+        const enWordEl = document.getElementById('enWord');
+        const viMeaningEl = document.getElementById('viMeaning');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const recordingStatus = document.getElementById('recordingStatus');
+
+        // Khởi tạo Speech Recognition
+        window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+
+        if (window.SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = function() {
+                recordingStatus.style.display = "block";
+                feedbackBox.style.display = "none";
+                feedbackBox.className = "feedback-box";
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.toLowerCase().trim();
+                const targetWord = vocabList[currentIndex].en.toLowerCase().trim();
+                
+                checkPronunciation(transcript, targetWord);
+            };
+
+            recognition.onspeechend = function() {
+                recognition.stop();
+                recordingStatus.style.display = "none";
+            };
+
+            recognition.onerror = function(event) {
+                recordingStatus.style.display = "none";
+                showFeedback("Lỗi micro hoặc trình duyệt không hỗ trợ. Vui lòng thử lại!", false);
+            };
+        } else {
+            alert("Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Vui lòng sử dụng Google Chrome!");
+        }
+
+        function loadWord() {
+            const currentVocab = vocabList[currentIndex];
+            enWordEl.innerText = currentVocab.en;
+            viMeaningEl.innerText = currentVocab.vi;
+            feedbackBox.style.display = "none";
+        }
+
+        function listenWord() {
+            const wordToSpeak = vocabList[currentIndex].en;
+            const utterance = new SpeechSynthesisUtterance(wordToSpeak);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9; // Đọc chậm lại một chút cho học sinh dễ nghe
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function startRecording() {
+            if (recognition) {
+                recognition.start();
+            }
+        }
+
+        function checkPronunciation(spoken, target) {
+            // Xóa dấu câu để so sánh chính xác hơn
+            const cleanSpoken = spoken.replace(/[.,!?]/g, "");
+            const cleanTarget = target.replace(/[.,!?]/g, "");
+
+            if (cleanSpoken.includes(cleanTarget) || cleanTarget.includes(cleanSpoken)) {
+                showFeedback(`⭐ Xuất sắc! Bạn phát âm rất chuẩn:\n"${spoken}"`, true);
+            } else {
+                showFeedback(`Oops! Bạn vừa đọc là "${spoken}".\nHãy nghe lại và thử lại nhé! 💪`, false);
+            }
+        }
+
+        function showFeedback(message, isSuccess) {
+            feedbackBox.innerText = message;
+            feedbackBox.className = isSuccess ? "feedback-box success" : "feedback-box try-again";
+        }
+
+        function nextWord() {
+            currentIndex = (currentIndex + 1) % vocabList.length;
+            loadWord();
+        }
+
+        // Tải từ đầu tiên khi mở web
+        window.onload = loadWord;
+
+    </script>
+</body>
+</html>
